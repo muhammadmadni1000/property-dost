@@ -13,6 +13,10 @@ import {
 import { getPropertyById, createProperty, updateProperty } from '../../services/propertyService';
 import type { Property, PropertyType, PropertyPurpose, PropertyStatus } from '../../types/database';
 import {
+  OFFICIAL_WHATSAPP_DISPLAY,
+  OFFICIAL_WHATSAPP_NUMBER,
+} from '../../utils/formatters';
+import {
   extractCoordsFromGoogleMapsUrl,
   getGoogleMapsEmbedUrl,
   getGoogleMapsExternalUrl,
@@ -51,8 +55,8 @@ export const AdminPropertyFormPage: React.FC = () => {
   const [imageUrl, setImageUrl] = useState('');
   const [status, setStatus] = useState<PropertyStatus>('Available');
   const [dealerName, setDealerName] = useState('Malik Tariq Mehmood');
-  const [dealerPhone, setDealerPhone] = useState('+92 300 5412890');
-  const [dealerWhatsapp, setDealerWhatsapp] = useState('+923005412890');
+  const [dealerPhone, setDealerPhone] = useState(OFFICIAL_WHATSAPP_DISPLAY);
+  const [dealerWhatsapp, setDealerWhatsapp] = useState(`+${OFFICIAL_WHATSAPP_NUMBER}`);
 
   useEffect(() => {
     if (isEditing && id) {
@@ -609,7 +613,7 @@ export const AdminPropertyFormPage: React.FC = () => {
             </label>
             <input
               type="text"
-              placeholder="+92 300 5412890"
+              placeholder={OFFICIAL_WHATSAPP_DISPLAY}
               value={dealerPhone}
               onChange={(e) => setDealerPhone(e.target.value)}
               className="w-full py-2.5 px-3.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-gold-500/20 focus:border-gold-500"
@@ -622,7 +626,7 @@ export const AdminPropertyFormPage: React.FC = () => {
             </label>
             <input
               type="text"
-              placeholder="+923005412890"
+              placeholder={`+${OFFICIAL_WHATSAPP_NUMBER}`}
               value={dealerWhatsapp}
               onChange={(e) => setDealerWhatsapp(e.target.value)}
               className="w-full py-2.5 px-3.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-gold-500/20 focus:border-gold-500"

@@ -31,10 +31,14 @@ export function formatArea(area: number, unit: string = 'Marla'): string {
   return `${area} ${unit}`;
 }
 
+export const OFFICIAL_WHATSAPP_NUMBER = '923359509610';
+export const OFFICIAL_WHATSAPP_DISPLAY = '+92 335 9509610';
+export const OFFICIAL_WHATSAPP_URL = 'https://wa.me/923359509610';
+
 /**
- * Generate standard WhatsApp click-to-chat URL with pre-filled message
+ * Generate standard WhatsApp click-to-chat URL with optional pre-filled message
  */
-export function getWhatsAppUrl(phone: string = '+923005412890', message: string = ''): string {
+export function getWhatsAppUrl(phone: string = OFFICIAL_WHATSAPP_NUMBER, message: string = ''): string {
   const cleanPhone = phone.replace(/[^0-9]/g, '');
   const encodedMsg = encodeURIComponent(message);
   return `https://wa.me/${cleanPhone}${encodedMsg ? `?text=${encodedMsg}` : ''}`;

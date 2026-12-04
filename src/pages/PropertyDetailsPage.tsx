@@ -7,8 +7,6 @@ import {
   Bath, 
   Maximize2, 
   Calendar, 
-  MessageSquare, 
-  Phone, 
   Check, 
   Share2, 
   AlertCircle, 
@@ -19,7 +17,15 @@ import {
 } from 'lucide-react';
 import { getPropertyById } from '../services/propertyService';
 import type { Property } from '../types/database';
-import { formatPKR, formatExactPKR, formatArea, getWhatsAppUrl } from '../utils/formatters';
+import {
+  formatPKR,
+  formatExactPKR,
+  formatArea,
+  getWhatsAppUrl,
+  OFFICIAL_WHATSAPP_DISPLAY,
+  OFFICIAL_WHATSAPP_NUMBER,
+} from '../utils/formatters';
+import { WhatsAppIcon } from '../components/common/WhatsAppIcon';
 import {
   getGoogleMapsEmbedUrl,
   getGoogleMapsExternalUrl,
@@ -104,7 +110,7 @@ export const PropertyDetailsPage: React.FC = () => {
     : property.image_url ? [property.image_url] : [];
 
   const whatsappMessage = `Salam! I am interested in property "${property.title}" (Ref: ${property.id}) listed on Property Dost.`;
-  const whatsappUrl = getWhatsAppUrl(property.dealer_whatsapp || '+923005412890', whatsappMessage);
+  const whatsappUrl = getWhatsAppUrl(property.dealer_whatsapp || OFFICIAL_WHATSAPP_NUMBER, whatsappMessage);
 
   const displayAddress = getPropertyDisplayAddress(property);
   const mapEmbedUrl = getGoogleMapsEmbedUrl(property);
@@ -371,7 +377,7 @@ export const PropertyDetailsPage: React.FC = () => {
                 rel="noopener noreferrer"
                 className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center justify-center gap-2 shadow transition"
               >
-                <MessageSquare className="w-4 h-4" />
+                <WhatsAppIcon className="w-4 h-4" />
                 <span>Chat via WhatsApp</span>
               </a>
             </div>
@@ -390,9 +396,15 @@ export const PropertyDetailsPage: React.FC = () => {
                   <div className="text-sm font-bold text-navy-950">
                     {property.dealer_name || 'Property Dost Associate'}
                   </div>
-                  <div className="text-xs text-slate-500">
-                    {property.dealer_phone || '+92 300 1234567'}
-                  </div>
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs text-slate-600 hover:text-emerald-600 transition"
+                  >
+                    <WhatsAppIcon className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <span>{property.dealer_phone || OFFICIAL_WHATSAPP_DISPLAY}</span>
+                  </a>
                 </div>
               </div>
 

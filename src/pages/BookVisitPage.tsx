@@ -314,7 +314,7 @@ export const BookVisitPage: React.FC = () => {
                 <input
                   type="tel"
                   required
-                  placeholder="e.g. 0300-1234567 or +92 300 1234567"
+                  placeholder="e.g. 0335-9509610 or +92 335 9509610"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-gold-500/20 focus:border-gold-500"

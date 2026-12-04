@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { 
   Building2, 
-  Phone, 
   MapPin, 
   Clock, 
   Sparkles, 
@@ -15,7 +14,9 @@ import {
 } from 'lucide-react';
 import { ConnectionStatusBadge } from '../common/ConnectionStatusBadge';
 import { SetupNoticeModal } from '../common/SetupNoticeModal';
+import { WhatsAppIcon } from '../common/WhatsAppIcon';
 import { useAuth } from '../../context/AuthContext';
+import { OFFICIAL_WHATSAPP_DISPLAY, OFFICIAL_WHATSAPP_URL } from '../../utils/formatters';
 
 export const Navbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -42,11 +43,16 @@ export const Navbar: React.FC = () => {
         <div className="bg-navy-950 text-slate-300 text-xs border-b border-navy-800">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-              <div className="flex items-center gap-1.5 text-slate-300 hover:text-gold-400 transition">
-                <Phone className="w-3.5 h-3.5 text-gold-400" />
-                <span className="font-medium">+92 300 1234567</span>
-                <span className="text-[10px] text-slate-400 hidden sm:inline">(Helpline)</span>
-              </div>
+              <a
+                href={OFFICIAL_WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Chat on WhatsApp at ${OFFICIAL_WHATSAPP_DISPLAY}`}
+                className="inline-flex items-center gap-1.5 py-0.5 text-slate-200 hover:text-emerald-400 transition-colors whitespace-nowrap"
+              >
+                <WhatsAppIcon className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <span className="font-semibold">WhatsApp: {OFFICIAL_WHATSAPP_DISPLAY}</span>
+              </a>
               <div className="flex items-center gap-1.5 text-slate-300 hidden md:flex">
                 <MapPin className="w-3.5 h-3.5 text-gold-400" />
                 <span>G.T. Road, Jhelum, Punjab, Pakistan</span>

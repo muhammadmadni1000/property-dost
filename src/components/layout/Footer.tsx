@@ -1,11 +1,17 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Building2, Phone, MapPin, Mail, MessageSquare, ShieldCheck, Heart } from 'lucide-react';
-import { getWhatsAppUrl } from '../../utils/formatters';
+import { Building2, MapPin, Mail, ShieldCheck } from 'lucide-react';
+import { WhatsAppIcon } from '../common/WhatsAppIcon';
+import {
+  getWhatsAppUrl,
+  OFFICIAL_WHATSAPP_DISPLAY,
+  OFFICIAL_WHATSAPP_NUMBER,
+  OFFICIAL_WHATSAPP_URL,
+} from '../../utils/formatters';
 
 export const Footer: React.FC = () => {
   const whatsappUrl = getWhatsAppUrl(
-    '+923005412890',
+    OFFICIAL_WHATSAPP_NUMBER,
     'Salam! I am inquiring about properties listed on Property Dost.'
   );
 
@@ -40,7 +46,7 @@ export const Footer: React.FC = () => {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow transition"
               >
-                <MessageSquare className="w-4 h-4" />
+                <WhatsAppIcon className="w-4 h-4" />
                 Chat on WhatsApp
               </a>
             </div>
@@ -123,10 +129,15 @@ export const Footer: React.FC = () => {
                 <MapPin className="w-4 h-4 text-gold-400 shrink-0 mt-0.5" />
                 <span>Opposite Kazam Plaza, Main G.T. Road, Jhelum, Punjab, Pakistan</span>
               </div>
-              <div className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-gold-400 shrink-0" />
-                <span>+92 300 1234567 (Support Demo)</span>
-              </div>
+              <a
+                href={OFFICIAL_WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2.5 text-slate-300 hover:text-emerald-400 transition"
+              >
+                <WhatsAppIcon className="w-4 h-4 text-emerald-400 shrink-0" />
+                <span>WhatsApp: {OFFICIAL_WHATSAPP_DISPLAY}</span>
+              </a>
               <div className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-gold-400 shrink-0" />
                 <span>info@propertydost.pk</span>

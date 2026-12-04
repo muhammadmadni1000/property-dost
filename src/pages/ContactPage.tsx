@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { 
   MapPin, 
-  Phone, 
   Mail, 
   Clock, 
   MessageSquare, 
@@ -13,7 +12,13 @@ import {
   Loader2
 } from 'lucide-react';
 import { createInquiry } from '../services/inquiryService';
-import { getWhatsAppUrl } from '../utils/formatters';
+import { WhatsAppIcon } from '../components/common/WhatsAppIcon';
+import {
+  getWhatsAppUrl,
+  OFFICIAL_WHATSAPP_DISPLAY,
+  OFFICIAL_WHATSAPP_NUMBER,
+  OFFICIAL_WHATSAPP_URL,
+} from '../utils/formatters';
 
 export const ContactPage: React.FC = () => {
   const [name, setName] = useState('');
@@ -26,7 +31,7 @@ export const ContactPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
 
   const whatsappUrl = getWhatsAppUrl(
-    '+923005412890',
+    OFFICIAL_WHATSAPP_NUMBER,
     'Salam! I would like to inquire about Property Dost services in Jhelum.'
   );
 
@@ -93,13 +98,20 @@ export const ContactPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-start gap-3">
-                <Phone className="w-4 h-4 text-gold-400 shrink-0 mt-0.5" />
+              <a
+                href={OFFICIAL_WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-start gap-3 group text-slate-300 hover:text-emerald-400 transition"
+              >
+                <WhatsAppIcon className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-semibold text-white block">Official Helpline</span>
-                  <span>+92 300 1234567</span>
+                  <span className="font-semibold text-white group-hover:text-emerald-300 transition block">
+                    Official WhatsApp Helpline
+                  </span>
+                  <span>{OFFICIAL_WHATSAPP_DISPLAY}</span>
                 </div>
-              </div>
+              </a>
 
               <div className="flex items-start gap-3">
                 <Mail className="w-4 h-4 text-gold-400 shrink-0 mt-0.5" />
@@ -125,7 +137,7 @@ export const ContactPage: React.FC = () => {
                 rel="noopener noreferrer"
                 className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow transition"
               >
-                <MessageSquare className="w-4 h-4" />
+                <WhatsAppIcon className="w-4 h-4" />
                 <span>Instant WhatsApp Desk</span>
               </a>
             </div>

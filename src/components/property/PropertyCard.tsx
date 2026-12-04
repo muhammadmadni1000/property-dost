@@ -1,8 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Bed, Bath, Maximize2, Calendar, MessageSquare, ArrowRight } from 'lucide-react';
+import { MapPin, Bed, Bath, Maximize2, Calendar, ArrowRight } from 'lucide-react';
 import type { Property } from '../../types/database';
-import { formatPKR, formatArea, getWhatsAppUrl } from '../../utils/formatters';
+import { formatPKR, formatArea, getWhatsAppUrl, OFFICIAL_WHATSAPP_NUMBER } from '../../utils/formatters';
+import { WhatsAppIcon } from '../common/WhatsAppIcon';
 
 interface PropertyCardProps {
   property: Property;
@@ -16,7 +17,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({ property }) => {
     'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80';
 
   const whatsappMessage = `Salam! I am interested in property "${property.title}" (Ref: ${propertyId}) listed on Property Dost.`;
-  const whatsappLink = getWhatsAppUrl(property.dealer_whatsapp || '+923005412890', whatsappMessage);
+  const whatsappLink = getWhatsAppUrl(property.dealer_whatsapp || OFFICIAL_WHATSAPP_NUMBER, whatsappMessage);
 
   const statusColors: Record<string, string> = {
     Available: 'bg-emerald-500 text-white',
@@ -142,7 +143,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({ property }) => {
             title="Instant WhatsApp consultation"
             aria-label="WhatsApp dealer"
           >
-            <MessageSquare className="w-4 h-4" />
+            <WhatsAppIcon className="w-4 h-4" />
           </a>
         </div>
       </div>
