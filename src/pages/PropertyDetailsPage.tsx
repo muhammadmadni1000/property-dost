@@ -20,6 +20,12 @@ import {
 import { getPropertyById } from '../services/propertyService';
 import type { Property } from '../types/database';
 import { formatPKR, formatExactPKR, formatArea, getWhatsAppUrl } from '../utils/formatters';
+import {
+  getGoogleMapsEmbedUrl,
+  getGoogleMapsExternalUrl,
+  getPropertyDisplayAddress,
+  isValidCoordinates,
+} from '../utils/location';
 
 export const PropertyDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -100,6 +106,11 @@ export const PropertyDetailsPage: React.FC = () => {
   const whatsappMessage = `Salam! I am interested in property "${property.title}" (Ref: ${property.id}) listed on Property Dost.`;
   const whatsappUrl = getWhatsAppUrl(property.dealer_whatsapp || '+923005412890', whatsappMessage);
 
+  const displayAddress = getPropertyDisplayAddress(property);
+  const mapEmbedUrl = getGoogleMapsEmbedUrl(property);
+  const externalMapsUrl = getGoogleMapsExternalUrl(property);
+  const hasCoordinates = isValidCoordinates(property.latitude, property.longitude);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
       
@@ -160,7 +171,7 @@ export const PropertyDetailsPage: React.FC = () => {
 
             <div className="flex items-center gap-2 text-sm text-slate-600">
               <MapPin className="w-4 h-4 text-gold-600 shrink-0" />
-              <span>{property.location}, {property.city}, Punjab</span>
+              <span>{displayAddress}</span>
             </div>
           </div>
 
@@ -267,6 +278,63 @@ export const PropertyDetailsPage: React.FC = () => {
               </div>
             </div>
           )}
+
+          {/* Property Location */}
+          <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-navy-950">Property Location</h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {property.location}, {property.city}
+                </p>
+              </div>
+
+              {externalMapsUrl && (
+                <a
+                  href={externalMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-xs uppercase tracking-wider shadow-sm transition self-start sm:self-auto"
+                >
+                  <MapPin className="w-3.5 h-3.5" />
+                  <span>Open in Google Maps</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              )}
+            </div>
+
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 flex items-start gap-3">
+              <div className="w-9 h-9 rounded-lg bg-gold-100 text-gold-700 flex items-center justify-center shrink-0 mt-0.5">
+                <MapPin className="w-4 h-4" />
+              </div>
+              <div className="space-y-1 min-w-0">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Complete Address
+                </div>
+                <p className="text-sm font-semibold text-navy-950 leading-relaxed break-words">
+                  {displayAddress}
+                </p>
+                {hasCoordinates && (
+                  <p className="text-[11px] font-mono text-slate-500">
+                    Coordinates: {property.latitude}, {property.longitude}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {mapEmbedUrl && (
+              <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 h-72 sm:h-80 shadow-inner">
+                <iframe
+                  title={`Map for ${property.title}`}
+                  src={mapEmbedUrl}
+                  className="w-full h-full border-0"
+                  loading="lazy"
+                  allowFullScreen
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
+            )}
+          </div>
 
         </div>
 

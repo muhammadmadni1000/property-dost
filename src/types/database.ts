@@ -27,6 +27,10 @@ export interface Property {
   purpose: PropertyPurpose;
   location: string;
   city: string;
+  address?: string | null;
+  google_maps_url?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
   area: number;
   area_unit: string; // 'Marla' | 'Kanal' | 'Square Feet'
   price: number;

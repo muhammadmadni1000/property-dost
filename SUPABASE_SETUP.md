@@ -21,6 +21,10 @@ Open the **SQL Editor** tab in your Supabase Dashboard and run the contents of:
 
 📁 `supabase/migrations/20261008000001_initial_schema.sql`
 
+If upgrading an existing database with the **Property Location Management** fields (`address`, `google_maps_url`, `latitude`, `longitude`), also run:
+
+📁 `supabase/migrations/20261204000001_add_property_location_fields.sql`
+
 This script creates:
 - **`properties`** table with check constraints and auto-generated UUIDs.
 - **`customers`** table for buyer/inquirer contact profiles.

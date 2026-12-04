@@ -6,10 +6,21 @@ import {
   Building2, 
   AlertCircle, 
   Loader2,
-  Check
+  Check,
+  MapPin,
+  ExternalLink
 } from 'lucide-react';
 import { getPropertyById, createProperty, updateProperty } from '../../services/propertyService';
 import type { Property, PropertyType, PropertyPurpose, PropertyStatus } from '../../types/database';
+import {
+  extractCoordsFromGoogleMapsUrl,
+  getGoogleMapsEmbedUrl,
+  getGoogleMapsExternalUrl,
+  isShortGoogleMapsUrl,
+  isValidCoordinates,
+  isValidHttpUrl,
+  parseCoordinate,
+} from '../../utils/location';
 
 export const AdminPropertyFormPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -26,6 +37,10 @@ export const AdminPropertyFormPage: React.FC = () => {
   const [purpose, setPurpose] = useState<PropertyPurpose>('For Sale');
   const [location, setLocation] = useState('');
   const [city, setCity] = useState('Jhelum');
+  const [address, setAddress] = useState('');
+  const [googleMapsUrl, setGoogleMapsUrl] = useState('');
+  const [latitude, setLatitude] = useState('');
+  const [longitude, setLongitude] = useState('');
   const [area, setArea] = useState<number | ''>(5);
   const [areaUnit, setAreaUnit] = useState('Marla');
   const [price, setPrice] = useState<number | ''>(13500000);
@@ -51,6 +66,14 @@ export const AdminPropertyFormPage: React.FC = () => {
           setPurpose(data.purpose);
           setLocation(data.location);
           setCity(data.city);
+          setAddress(data.address || '');
+          setGoogleMapsUrl(data.google_maps_url || '');
+          setLatitude(
+            data.latitude !== null && data.latitude !== undefined ? String(data.latitude) : ''
+          );
+          setLongitude(
+            data.longitude !== null && data.longitude !== undefined ? String(data.longitude) : ''
+          );
           setArea(data.area);
           setAreaUnit(data.area_unit || 'Marla');
           setPrice(data.price);
@@ -73,9 +96,40 @@ export const AdminPropertyFormPage: React.FC = () => {
     }
   }, [id, isEditing]);
 
+  const handleGoogleMapsUrlChange = (value: string) => {
+    setGoogleMapsUrl(value);
+    const extracted = extractCoordsFromGoogleMapsUrl(value);
+    if (extracted && !latitude.trim() && !longitude.trim()) {
+      setLatitude(String(extracted.latitude));
+      setLongitude(String(extracted.longitude));
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    const trimmedMapsUrl = googleMapsUrl.trim();
+    if (trimmedMapsUrl && !isValidHttpUrl(trimmedMapsUrl)) {
+      setError('Please enter a valid Google Maps URL starting with http:// or https://.');
+      return;
+    }
+
+    const hasLat = latitude.trim() !== '';
+    const hasLng = longitude.trim() !== '';
+    if (hasLat !== hasLng) {
+      setError('Please provide both Latitude and Longitude, or leave both empty.');
+      return;
+    }
+
+    const parsedLat = hasLat ? parseCoordinate(latitude) : null;
+    const parsedLng = hasLng ? parseCoordinate(longitude) : null;
+
+    if (hasLat && hasLng && !isValidCoordinates(parsedLat, parsedLng)) {
+      setError('Coordinates out of range. Latitude must be between -90 and 90, and Longitude between -180 and 180.');
+      return;
+    }
+
     setSaving(true);
 
     try {
@@ -90,6 +144,10 @@ export const AdminPropertyFormPage: React.FC = () => {
         purpose,
         location: location.trim(),
         city: city.trim(),
+        address: address.trim() || null,
+        google_maps_url: trimmedMapsUrl || null,
+        latitude: parsedLat,
+        longitude: parsedLng,
         area: Number(area) || 0,
         area_unit: areaUnit.trim(),
         price: Number(price) || 0,
@@ -229,35 +287,186 @@ export const AdminPropertyFormPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Location & City */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">
-              Specific Location / Scheme <span className="text-rose-500">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              placeholder="e.g. Block B, Citi Housing Scheme"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              className="w-full py-2.5 px-3.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-gold-500/20 focus:border-gold-500"
-            />
+        {/* Location Section */}
+        <div className="p-5 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-lg bg-navy-950 text-gold-400 flex items-center justify-center shrink-0">
+                <MapPin className="w-4 h-4" />
+              </div>
+              <div>
+                <h2 className="text-sm font-bold text-navy-950">Location</h2>
+                <p className="text-[11px] text-slate-500">
+                  Short area name appears on cards; complete address &amp; map fields are optional.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="property-location"
+                className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1"
+              >
+                Location / Area Name <span className="text-rose-500">*</span>
+              </label>
+              <input
+                id="property-location"
+                type="text"
+                required
+                placeholder="e.g. Block B, Citi Housing Scheme"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                className="w-full py-2.5 px-3.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-gold-500/20 focus:border-gold-500"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="property-city"
+                className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1"
+              >
+                City <span className="text-rose-500">*</span>
+              </label>
+              <input
+                id="property-city"
+                type="text"
+                required
+                placeholder="Jhelum"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                className="w-full py-2.5 px-3.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-gold-500/20 focus:border-gold-500"
+              />
+            </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">
-              City <span className="text-rose-500">*</span>
+            <label
+              htmlFor="property-address"
+              className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1"
+            >
+              Complete Address <span className="text-slate-400 font-normal normal-case">(Optional)</span>
             </label>
             <input
+              id="property-address"
               type="text"
-              required
-              placeholder="Jhelum"
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-              className="w-full py-2.5 px-3.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-gold-500/20 focus:border-gold-500"
+              placeholder="e.g. House 14, Street 3, Block B, Citi Housing Scheme, Jhelum, Punjab"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              className="w-full py-2.5 px-3.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-gold-500/20 focus:border-gold-500"
             />
           </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="property-google-maps-url"
+                className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1"
+              >
+                Google Maps URL <span className="text-slate-400 font-normal normal-case">(Optional)</span>
+              </label>
+              <input
+                id="property-google-maps-url"
+                type="url"
+                placeholder="https://www.google.com/maps/place/..."
+                value={googleMapsUrl}
+                onChange={(e) => handleGoogleMapsUrlChange(e.target.value)}
+                className="w-full py-2.5 px-3.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-gold-500/20 focus:border-gold-500"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="property-latitude"
+                className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1"
+              >
+                Latitude <span className="text-slate-400 font-normal normal-case">(Optional)</span>
+              </label>
+              <input
+                id="property-latitude"
+                type="number"
+                step="any"
+                min="-90"
+                max="90"
+                placeholder="e.g. 32.9331"
+                value={latitude}
+                onChange={(e) => setLatitude(e.target.value)}
+                className="w-full py-2.5 px-3.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-gold-500/20 focus:border-gold-500"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="property-longitude"
+                className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1"
+              >
+                Longitude <span className="text-slate-400 font-normal normal-case">(Optional)</span>
+              </label>
+              <input
+                id="property-longitude"
+                type="number"
+                step="any"
+                min="-180"
+                max="180"
+                placeholder="e.g. 73.7264"
+                value={longitude}
+                onChange={(e) => setLongitude(e.target.value)}
+                className="w-full py-2.5 px-3.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-gold-500/20 focus:border-gold-500"
+              />
+            </div>
+          </div>
+
+          {isShortGoogleMapsUrl(googleMapsUrl) && (!latitude.trim() || !longitude.trim()) && (
+            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] leading-relaxed">
+              Shortened Google Maps links open externally, but cannot be embedded directly in a map frame. Add <strong>Latitude</strong> and <strong>Longitude</strong> (or paste the full Google Maps URL from your browser address bar) to display an interactive map preview.
+            </div>
+          )}
+
+          {(() => {
+            const previewEmbedUrl = getGoogleMapsEmbedUrl({
+              google_maps_url: googleMapsUrl.trim() || null,
+              latitude: parseCoordinate(latitude),
+              longitude: parseCoordinate(longitude),
+            });
+            const previewExternalUrl = getGoogleMapsExternalUrl({
+              google_maps_url: googleMapsUrl.trim() || null,
+              latitude: parseCoordinate(latitude),
+              longitude: parseCoordinate(longitude),
+            });
+
+            if (!previewEmbedUrl) return null;
+
+            return (
+              <div className="space-y-2 pt-1">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="font-bold text-slate-600 uppercase tracking-wide">
+                    Live Map Preview
+                  </span>
+                  {previewExternalUrl && (
+                    <a
+                      href={previewExternalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold text-gold-700 hover:text-gold-600"
+                    >
+                      <span>Verify in Google Maps</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </div>
+                <div className="rounded-xl overflow-hidden border border-slate-200 bg-white h-48">
+                  <iframe
+                    title="Admin Property Location Preview"
+                    src={previewEmbedUrl}
+                    className="w-full h-full border-0"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                </div>
+              </div>
+            );
+          })()}
         </div>
 
         {/* Area, Area Unit, Price */}
